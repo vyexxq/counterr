@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Active Users</title>
+<title>Active Users Counter</title>
 <style>
-  body { font-family: Arial; text-align: center; margin-top: 50px; }
+  body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
   .dot { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: green; margin: 3px; }
 </style>
 </head>
@@ -15,22 +15,40 @@
 <div id="users"></div>
 
 <script>
-  const usersDiv = document.getElementById('users');
-  const visitorId = Math.random().toString(36).substr(2, 9);
+const usersDiv = document.getElementById('users');
 
-  async function updateUsers() {
+// Generate a unique ID for this visitor
+const visitorId = Math.random().toString(36).substr(2, 9);
+
+async function updateUsers() {
+  try {
+    // Call the Netlify function
     const res = await fetch(`/.netlify/functions/activeUsers?id=${visitorId}`);
+    
+    // Parse JSON response
     const data = await res.json();
+
+    // Clear previous dots
     usersDiv.innerHTML = '';
+
+    // Add a green dot for each active user
     for (let i = 0; i < data.activeUsers; i++) {
       const dot = document.createElement('div');
       dot.className = 'dot';
       usersDiv.appendChild(dot);
     }
+  } catch (e) {
+    // Show an error message if something goes wrong
+    usersDiv.innerHTML = "Error loading users. Check console.";
+    console.error("Active users fetch error:", e);
   }
+}
 
-  updateUsers();
-  setInterval(updateUsers, 5000); // update every 5 seconds
+// Initial update
+updateUsers();
+
+// Update every 5 seconds
+setInterval(updateUsers, 5000);
 </script>
 
 </body>
